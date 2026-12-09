@@ -25,16 +25,21 @@ logger = logging.getLogger(__name__)
 
 
 # Omnibus sections are returned ONLY on an explicit key-match, never via
-# content-fallback. Two reasons a section is listed here (see ADR 0001):
+# content-fallback. Three reasons a section is listed here (see ADR 0001):
 #   1. Large databases (nutrition, exercise_database, strength_programming)
 #      that would dominate the context window on every fuzzy match.
 #   2. Strength knowledge (strength_standards/principles/training) the
 #      endurance skill must NOT pull via fuzzy match — the strength-coaching
 #      skill owns strength topics. Explicit key-match still serves the
 #      strength skill (e.g. get_coaching_knowledge("strength principles")).
+#   3. Provenance prose (brief_gate_evidence, split out of
+#      recovery-heuristics.yaml on 2026-12-09). It is dense in domain words
+#      (TSB, HRV, load, zone), so content-fallback would rank it for vague
+#      topics and hand 16 KB of citations to an athlete.
 _OMNIBUS_SECTIONS = {
     "nutrition", "strength_programming", "exercise_database",
     "strength_standards", "strength_principles", "strength_training",
+    "brief_gate_evidence",
 }
 # Key words too generic to count as naming a section (omnibus or not).
 _GENERIC_KEY_WORDS = {"training"}

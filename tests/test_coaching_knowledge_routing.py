@@ -152,3 +152,37 @@ def test_sub_key_topic_reaches_its_section(topic: str, key: str):
 
 def test_sub_key_match_never_serves_omnibus():
     assert not _keys("deload guidelines") & _OMNIBUS_SECTIONS
+
+
+# --- brief-gate evidence split (2026-12-09) --------------------------------
+# recovery_heuristics held 16 KB of citation prose inside the retrieval budget.
+# It now lives in brief_gate_evidence.yaml, which must never be pulled by
+# fallback (it is dense in TSB/HRV/load/zone) but must stay reachable by name.
+
+def test_brief_gate_evidence_is_never_served_by_fallback():
+    for topic in [*EXPECTED_KEY, *ENDURANCE_TOPICS]:
+        assert "brief_gate_evidence" not in _keys(topic), topic
+
+
+def test_brief_gate_evidence_is_reachable_by_name():
+    assert "brief_gate_evidence" in _keys("brief gate evidence")
+
+
+def test_scheduled_brief_gate_carries_rules_and_no_evidence_keys():
+    import yaml
+    gate = yaml.safe_load((REPO_BRAIN / "recovery-heuristics.yaml").read_text(
+        encoding="utf-8"))["recovery_heuristics"]["scheduled_brief_gate"]
+    # The STEP 0 shell every brief runs reads exactly this key.
+    assert isinstance(gate["rules"], list) and len(gate["rules"]) > 20
+    assert [k for k in gate if "evidence" in k] == []
+
+
+def test_recovery_heuristics_fits_a_budget_the_brief_gate_can_grow_into():
+    import json
+    import yaml
+    section = yaml.safe_load((REPO_BRAIN / "recovery-heuristics.yaml").read_text(
+        encoding="utf-8"))["recovery_heuristics"]
+    size = len(json.dumps(section, ensure_ascii=False))
+    # Was 39,438 chars. The rules alone are ~19 KB, so the ceiling here is
+    # "evidence stays out", not "fits _MAX_KNOWLEDGE_CHARS".
+    assert size < 25_000, size

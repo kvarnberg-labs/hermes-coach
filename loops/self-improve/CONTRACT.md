@@ -24,6 +24,28 @@ Improvements target:
 - PR submitted → stop (done)
 - 3 verify rounds fail on the same change → stop; log as a blocker signal in `loops/signals/`
 - No actionable signal AND backlog is empty → stop silently (no Discord message)
+- **Blocked is not the same as nothing to do.** If the one thing worth doing needs an
+  operator edit (job prompt, production data row, manifest, budget) it stays outside this
+  loop's boundaries but it is still owed to the operator. See `## Escalation` below.
+
+## Escalation
+
+`Outcome: no-action` with a `Blocker:` that is not `none` means the loop knows what would
+fix the product and cannot do it. That is a report, not a no-op. Apply this at the end of
+every run:
+
+1. If the run produced no PR and `Blocker:` is not `none`, search the last 14 entries of
+   `loops/worklog.md` for one with the **same** `Blocker:` and `Notified: yes`.
+2. **Found** → this blocker is already with the operator. Record `Outcome: no-action`,
+   `Notified: no`, say nothing. Do not re-send the same request daily.
+3. **Not found** → post a **one-line** escalation to the ops Discord channel naming the
+   blocker and the file or job id that would fix it. Record `Outcome: escalated` and
+   `Notified: yes`. Stop.
+
+⛔ `[SILENT]` suppresses delivery entirely, so it is only legal when `Blocker: none` or the
+blocker is already notified. Emitting `[SILENT]` on a new blocker is the exact failure that
+hid 17 consecutive blocked runs (2026-11-23 → 2026-12-09): every audit passed, every entry
+said "operator action is the only remaining lever", and the operator was never told.
 
 ## Verification rubric
 
